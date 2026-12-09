@@ -17,9 +17,9 @@ Description: All the functions for the MathTutor functions
 #include <limits>
 #include <cctype>
 
-const string FILE_NAME = "math_tutor.txt";
-
 using namespace std;
+
+const string FILE_NAME = "math_tutor.txt";
 
 //max number of attempts per question before displaying the answer
 const int MAX_ATTEMPTS = 3;
@@ -167,10 +167,7 @@ vector<int> GenerateRandomQuestions(int mathLevel) {
             break;
 
         default:
-            cout << "Invalid question type" << mathType << endl;
-            cout << "Program ended with an error -1" << endl;
-            cout << "Please report this error to Candice" << endl;
-            exit(-1); //end of prog due to error
+            throw runtime_error("Invalid question type");
     }
     // Store the information for this math question
     return {mathLevel, leftNumber, mathSymbol, rightNumber, corrAnswer};
