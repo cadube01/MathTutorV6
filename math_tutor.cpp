@@ -379,11 +379,11 @@ void DisplaySummaryReport(const vector<vector<int> > &allQuestions) {
     cout << "Average Correct: " << setw(4) << right << average << "%" << endl;
 } //end of display summary report
 
-/*************************************************
+/************************************************************************************************************
 *Saves the current game to a text file
 *Params: 2D vector of allQuestions
 *Return: void
-*************************************************/
+************************************************************************************************************/
 
 void SaveCurrentGame(const vector<vector<int>> &allQuestions) {
 
@@ -426,3 +426,79 @@ void SaveCurrentGame(const vector<vector<int>> &allQuestions) {
 
     return;
 } //end of SaveCurrentGame
+
+/*************************************************
+*Loads the user's previous game from a text file
+*Params: 2D vector of allQuestions
+*Return: mathLevel
+*************************************************/
+
+int LoadPreviousGame(vector<vector<int>> &allQuestions) {
+
+    string userInput = "?";
+    ifstream inFile;
+
+    int mathLevel = 1;
+    int leftNumber = 0;
+    int mathSymbol = 0;
+    int rightNumber = 0;
+    int corrAnswer = 0;
+    int attempts = 0;
+    int result = 0;
+
+    inFile.open(FILE_NAME);
+
+    if (!inFile.is_open()) {
+        cout << "Looks like you have never played before!"
+             << endl;
+        cout << "Good luck!" << endl;
+
+        return 1;
+    }
+
+    userInput = YesNoQuestion(
+        "Do you want to load your previous game?");
+
+    if (userInput == "n" || userInput == "no") {
+        cout << "Load game cancelled." << endl;
+        inFile.close();
+
+        return 1;
+    }
+
+    cout << "Loading game, please wait..." << endl;
+
+    //Read one question at a time
+    while (inFile >> mathLevel) {
+
+        if (!(inFile >> leftNumber
+                     >> mathSymbol
+                     >> rightNumber
+                     >> corrAnswer
+                     >> attempts
+                     >> result)) {
+            throw runtime_error("Incomplete saved question.");
+                     }
+
+        allQuestions.push_back({
+            mathLevel,
+            leftNumber,
+            mathSymbol,
+            rightNumber,
+            corrAnswer,
+            attempts,
+            result
+        });
+    }
+
+    if (!inFile.eof() || inFile.bad()) {
+        throw runtime_error("Error loading previous game.");
+    }
+
+    inFile.close();
+
+    cout << allQuestions.size()
+         << " questions successfully loaded!" << endl;
+
+    return mathLevel;
+} //end of LoadPreviousGame
