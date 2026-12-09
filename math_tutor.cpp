@@ -378,3 +378,51 @@ void DisplaySummaryReport(const vector<vector<int> > &allQuestions) {
     cout << "Total Incorrect: " << setw(5) << right << totalIncorrect << endl;
     cout << "Average Correct: " << setw(4) << right << average << "%" << endl;
 } //end of display summary report
+
+/*************************************************
+*Saves the current game to a text file
+*Params: 2D vector of allQuestions
+*Return: void
+*************************************************/
+
+void SaveCurrentGame(const vector<vector<int>> &allQuestions) {
+
+    string userInput = "?";
+    ofstream outFile;
+
+    userInput = YesNoQuestion("Do you want to save your game?");
+
+    if (userInput == "n" || userInput == "no") {
+        cout << "Save game cancelled." << endl;
+        return;
+    }
+
+    cout << "Saving game, please wait..." << endl;
+
+    outFile.open(FILE_NAME);
+
+    if (!outFile.is_open()) {
+        throw runtime_error("Unable to open " + FILE_NAME);
+    }
+
+    //Write the 2D vector to the file
+    for (int i = 0; i < allQuestions.size(); i++) {
+
+        for (int j = 0; j < allQuestions.at(i).size(); j++) {
+            outFile << allQuestions.at(i).at(j) << " ";
+        }
+
+        outFile << endl;
+    }
+
+    if (!outFile) {
+        throw runtime_error("Unable to save game.");
+    }
+
+    outFile.close();
+
+    cout << allQuestions.size()
+         << " questions successfully saved!" << endl;
+
+    return;
+} //end of SaveCurrentGame
