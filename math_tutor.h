@@ -3,8 +3,8 @@ Program Header
 ----------------------
 Program Name: MathTutorV5
 Programmers: Candice Dube
-Date: 11.13.2026
-GitHub Repo:https://github.com/cadube01/MathTutorV5.3.git
+Date: 12.07.2026
+GitHub Repo:https://github.com/cadube01/MathTutorV6.git
 Description: All the prototypes for the MathTutor functions
 ***************************************************************************/
 
@@ -27,8 +27,12 @@ bool GiveThreeAttempts(string userName, vector<int> &currentQuestion);
 
 void CheckForLevelChange(int &totalCorrect, int &totalIncorrect, int &mathLevel);
 
-string AskToPlayAgain();
+string YesNoQuestion(string question);
 
 void DisplaySummaryReport(const vector<vector<int> > &allQuestions);
+
+void SaveCurrentGame(string userName, const vector<vector<int> > &allQuestions);
+
+int LoadPreviousGame(string userName, const vector<vector<int> > &allQuestions);
 
 #endif //MATHTUTORV5_MATH_TUTOR_H

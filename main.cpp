@@ -1,12 +1,12 @@
 /*
 Program Header
 ----------------------
-Program Name: MathTutorV5
+Program Name: MathTutorV6
 Programmers: Candice Dube
-Date: 11.13.2026
-GitHub Repo:https://github.com/cadube01/MathTutorV5.3.git
+Date: 12.07.2026
+GitHub Repo:https://github.com/cadube01/MathTutorV6.git
 Description: This is a Silly Simple Math Tutor for young children.
-Math Tutor V5:
+Math Tutor V6:
 Display the program header
 Tells a few jokes
 Gets the user's name and welcomes to the user to the game
@@ -16,6 +16,11 @@ Checks if the user's answer is correct
 3 Correct = Level up and the User's potential #'s range increases by 10
 3 Incorrect = Level down and the User's potential # range decreases by 10
 User has three attempts
+Allows the user to save their current game
+Loads previously saved math questions
+Restores the previous math Level
+Displays previous and current game results
+Handles runtime errors using exceptions
 Says goodbye to the user
 NEW CONCEPTS USED
 enums
@@ -23,6 +28,14 @@ Switch and if-else
 do-while loop
 for and while loops
 constant variables for range change/attempts
+file input and output
+ifstream and ofstream
+opening and closing files
+reading and writing 2D vectord
+exception handling
+try, catch and throw
+runtime error
+reusable YesNoQuestion function
 
 
 */
@@ -31,6 +44,8 @@ constant variables for range change/attempts
 #include <vector>
 #include <cstdlib>
 #include <ctime>
+#include <limits>
+#include <stdexcept>
 
 #include "math_tutor.h" // all the prototypes for the math tutor functions
 
@@ -59,10 +74,29 @@ int main() {
     DisplayGameIntro();
     userName = GetUserName();
 
+    //To load previous game
+    try {
+        mathLevel = LoadPreviousGame(userName, allQuestions);
+    }
+    catch (runtime_error& e) {
+        cout << endl;
+        cout << e.what() << endl;
+    }
+
     do {
         //keep asking math questions until user wants to quit
 
         vector<int> currentQuestions = GenerateRandomQuestions(mathLevel);
+
+        //Exception handling
+        try {
+            currentQuestions = GenerateRandomQuestions(mathLevel);
+        }
+        catch (runtime_error& e) {
+            cout << endl;
+            cout << e.what() << endl;
+            return -1;
+        }
 
         bool isCorrect = GiveThreeAttempts(userName, currentQuestions);
 
@@ -81,7 +115,8 @@ int main() {
         // clear input buffer before using getline again
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
-        userInput = AskToPlayAgain();
+        userInput = YesNoQuestion(userName + ",do you want to continue?");
+
     } while
     (userInput
      ==
@@ -93,6 +128,15 @@ int main() {
     );
 
     DisplaySummaryReport(allQuestions);
+
+    //Saving the current game
+    try {
+        SaveCurrentGame(userName, allQuestions);
+    }
+    catch (runtime_error& e) {
+        cout << endl;
+        cout << e.what() << endl;
+    }
 
     //end of program message
     cout
