@@ -12,9 +12,12 @@ Description: All the functions for the MathTutor functions
 #include <string> // for User's name
 #include <vector> // for storing the allQuestions in a 2D vector
 #include <iomanip> // for setw
-#include <cstdlib>
+#include <fstream>
+#include <stdexcept>
+#include <limits>
+#include <cctype>
 
-#include "math_tutor.h" // all the prototypes for the math tutor functions
+const string FILE_NAME = "math_tutor.txt";
 
 using namespace std;
 
@@ -273,19 +276,21 @@ void CheckForLevelChange(int &totalCorrect, int &totalIncorrect, int &mathLevel)
 }
 
 /*************************************************************************************************************
- *loop until the user inputs y, yes, n, no & then return the value
- *Params: string - user's name
+ *Prompts the user with a yes/no question
+ *Params: string - question
  *Return: the user's yes, y, no, n input
  *************************************************************************************************************/
 
-string AskToPlayAgain() {
+string YesNoQuestion(string question) {
     string userInput = "?";
     //lock Userinput to only accept certain values
     while (true) {
         cout << endl;
-        cout << "Do you want to continue? [Y/N] " << " ";
+        cout << "[Y/N]";
+
         //clear newline from input buffer
         getline(cin, userInput);
+
         //lowercase string
         for (int i = 0; i < userInput.size(); i++) {
             userInput.at(i) = tolower(userInput.at(i));
@@ -301,7 +306,7 @@ string AskToPlayAgain() {
     }
 
     return userInput;
-} //end of AskToPlayAgain
+} //end of YesNoQuestion
 
 /*************************************************************************************************************
  *Display summary report & totals at the end of the game
