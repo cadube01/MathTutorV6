@@ -18,7 +18,7 @@
 
 This is a Silly Simple Math Tutor for young children.
 
-Math Tutor V5:
+Math Tutor V6:
 
 - Displays the program header
 - Tells a few jokes and fun math facts
@@ -43,23 +43,24 @@ Math Tutor V5:
 - Stored function implementations in a separate source file 
 - Added function level documentation 
 - Improved code organization and readability
-- Says goodbye to the user
+- Introduces file handling and exception handling, allowing users to save their progress and load previously completed games
+- Says Bye to the user
+
 
 ## Maintainer
 
 [@cadube01](https://github.com/cadube01) Candice Dube
 
 ## New Concepts Used
-- Functions
-- Function prototypes 
-- Return types 
-- Parameters and arguments 
-- Pass by Reference 
-- Global constants 
-- Header files 
-- Source files
-- Function level documentation 
-
+- Functions and function prototypes.
+- One-dimensional and two-dimensional vectors.
+- Conditional statements.
+- For loops and do-while loops.
+- Pass-by-reference and constant parameters.
+- File input and output using ifstream and ofstream.
+- Exception handling using try, catch and throw.
+- Output formatting using setw.
+- Data validation.
 
 ### Previous Concepts
 - Enums
@@ -71,8 +72,6 @@ Math Tutor V5:
 - Constant variables
 - Random number generation
 - Input validation
-
-### Chapter 5 Concepts
 - `#include <vector>` — allows the program to store questions
 - `vector<vector<int>>` — creates a two-dimensional vector
 - `vector<int>` — stores information about an individual math question
@@ -84,8 +83,6 @@ Math Tutor V5:
 - `left` and `right` — controls the alignment of output
 - `static_cast<char>()` — converts the stored math symbol back into a character
 - Integer arithmetic — calculates the average percentage of correct answers
-
-### Chapter 6 Concepts
 - Functions - divide the program into smaller, single-purpose sections
 - Function prototypes - declare functions before they are called
 - Function definitions - contain the code that performs a specific task
@@ -112,7 +109,9 @@ Math Tutor V5:
 - File - Description
 - `main.cpp` - Controls the main game loop and calls the functions. 
 - `math_tutor.h` - Contains the function prototypes. 
-- `math_tutor.cpp` - Contains the function implementations. 
+- `math_tutor.cpp` - Contains the function implementations.
+- CMakeLists.txt – Configures the project build.
+- math_tutor.txt – Stores saved game data.
 
 ### Functions
 - Function - What it does
@@ -122,7 +121,7 @@ Math Tutor V5:
 - `GetNumericValue()` | Validates numeric input and returns a valid number. |
 - `GiveThreeAttempts()` | Gives the user up to three attempts to answer a question and records the result. |
 - `CheckForLevelChange()` | Increases the difficulty after three correct answers or decreases it after three incorrect answers without going below level 1. |
-- `AskToPlayAgain()` | Asks whether the user wants to continue playing and validates their response. |
+- `YesNoQuestion()` | Asks whether the user wants to continue playing and validates their response. |
 - `DisplaySummaryReport()` | Displays all completed questions, difficulty levels, attempts, results, total correct and incorrect answers, and the percentage correct. |
 
 ## Console Output Examples
@@ -163,12 +162,13 @@ This is the new functionality added in Math Tutor V4. When the user quits the ga
 
 <img width="632" height="558" alt="Screenshot 2026-11-04 at 20 07 59" src="https://github.com/user-attachments/assets/cd4dd12e-c354-4650-bf4e-a3f80bfe3666" />
 
-The report includes:
-- Total Questions
-- Total Correct
-- Total Incorrect
-- Average Correct
+### Console Output Testing for Data Save 
+
+<img width="441" height="517" alt="Screenshot 2026-12-09 at 03 35 36" src="https://github.com/user-attachments/assets/e6039a2f-741c-453a-b89e-77135d69032a" />
+
+### Console Output Testing for Load Progress 
+
+<img width="511" height="459" alt="Screenshot 2026-12-09 at 03 38 53" src="https://github.com/user-attachments/assets/e08ef693-51fb-4269-894b-16b4afd97055" />
 
 ## Conclusion
-
-Math Tutor V5 builds on the previous versions by adding a two-dimensional vector to store the user's math questions. The summary report allows the user to review their performance after finishing the game.
+Version 6 expands upon the previous version by introducing persistent game storage. Users can save their completed questions and resume their progress during another session. Exception handling was also implemented to manage potential errors when opening, reading and writing files. The saved question structure was updated to include the result of each question, ensuring consistency between the saved data and the summary report.
