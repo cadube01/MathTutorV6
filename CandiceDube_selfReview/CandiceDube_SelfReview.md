@@ -1,26 +1,26 @@
-# Math Tutor V4 — Self Review
+# Math Tutor V6 — Self Review
 
 **Name:** Candice Dube  
 **Course:** CSC150 - Programming Fundamentals I  
-**Assignment:** Chapter 5 - Silly Simply Math Tutor Version 4  
-**Date:** November 4, 2026
+**Assignment:** Silly Simply Math Tutor Version 6  
+**Date:** December 7, 2026
 
-## What Went Well
+## What the program does 
 
-I was able to build on my previous Math Tutor program and add the new features required for Version 4. I learned how to create a two-dimensional vector to store math questions and how to use `push_back()` to save information. I also worked on creating a summary report that displays the user's results.
+The program generates random mathematical questions, provides users with three attempts per question and adjusts the difficulty level according to their performance. It also displays a summary report and allows users to save and load their game progress.
 
 ## Challenges
 
-One challenge was understanding where to place the new vector code in my existing program. I had to pay attention to my loops and make sure the questions were stored correctly. Learning how to use `setw()` to organize the summary report was also something new for me.
+One of my main challenges was resolving linker errors caused by inconsistencies between my function prototypes and function definitions. I also encountered an out-of-range vector exception when displaying the summary report. This occurred because my save and load functions originally handled six values per question, while my summary report expected seven. I addressed this by updating the file-handling functions to include the result of each question.
 
 ## What I Learned
 
-This assignment helped me understand how vectors can store and organize information in C++. I learned how to access values using `at()` and how to use a `for` loop to display stored information. I also became more comfortable working on my own code.
+I implemented file input and output using ifstream and ofstream. I also used exception handling to manage errors that may occur when reading or writing files. Two-dimensional vectors were used to store completed questions, including their difficulty level, operands, mathematical operator, correct answer, number of attempts and final result.
 
 ## What I Could Improve
 
-I would like to improve my confidence in writing code without needing to check every step. I also want to practice using vectors more so I can understand them better in future assignments.
+I could improve my program by organizing my code more consistently, testing individual functions before integrating them and improving the validation of previously saved data.
 
 ## Overall Reflection
 
-Working independently on Math Tutor V4 gave me more responsibility for understanding the program. Although some parts were challenging, I was able to learn new concepts and continue improving my programming skills.
+This assignment helped me develop a better understanding of file handling, exception handling and the importance of maintaining consistent data structures throughout a program. Although I experienced several difficulties, debugging helped me understand how different functions interact and how small inconsistencies can affect the entire program.
