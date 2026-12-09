@@ -55,18 +55,14 @@ using namespace std;
 int main() {
     srand(time(0));
 
-    string userName = "?"; //user's name
-    string userInput = "?"; // used for yes/no prompt
+    string userName, userInput, buffer;
 
     // Adding new variables for new User outcomes
     int totalCorrect = 0;
     int totalIncorrect = 0;
     int mathLevel = 1;
-    int levelRange = 10;
 
-
-    int corrAnswer = 0; //correct answer
-    int tempNumb = 0; //uses to swap two values
+    const int MAX_ATTEMPTS = 3;
 
     // Store all math allQuestions for the summary report
     vector<vector<int> > allQuestions;
@@ -79,21 +75,19 @@ int main() {
         mathLevel = LoadPreviousGame(userName, allQuestions);
     }
     catch (runtime_error& e) {
-        cout << endl;
         cout << e.what() << endl;
     }
 
     do {
         //keep asking math questions until user wants to quit
 
-        vector<int> currentQuestions = GenerateRandomQuestions(mathLevel);
+        vector<int> currentQuestions;
 
         //Exception handling
         try {
             currentQuestions = GenerateRandomQuestions(mathLevel);
         }
-        catch (runtime_error& e) {
-            cout << endl;
+        catch (const runtime_error& e) {
             cout << e.what() << endl;
             return -1;
         }
@@ -115,6 +109,8 @@ int main() {
         // clear input buffer before using getline again
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
+        getline(cin, buffer);
+
         userInput = YesNoQuestion(userName + ",do you want to continue?");
 
     } while
@@ -134,7 +130,6 @@ int main() {
         SaveCurrentGame(userName, allQuestions);
     }
     catch (runtime_error& e) {
-        cout << endl;
         cout << e.what() << endl;
     }
 

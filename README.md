@@ -1,4 +1,4 @@
-# Math Tutor V5
+# Math Tutor V6
 
 ## Table of Contents
 - [Summary](#summary)

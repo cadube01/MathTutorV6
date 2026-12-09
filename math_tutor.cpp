@@ -16,6 +16,7 @@ Description: All the functions for the MathTutor functions
 #include <stdexcept>
 #include <limits>
 #include <cctype>
+#include "math_tutor.h"
 
 using namespace std;
 
@@ -95,6 +96,7 @@ void DisplayGameIntro() {
 
     return;
 } // end of DisplayGameIntro
+
 /*************************************************************************************************************
  *Get the user's name, welcome the user, & return the user's name.
  *Params:none
@@ -110,6 +112,41 @@ string GetUserName() {
 
     return userName;
 } //end of GetUserName
+
+/*************************************************************************************************
+Function: YesNoQuestion
+Purpose: Ask and validate a yes or no question
+*************************************************************************************************/
+
+string YesNoQuestion(string question) {
+    string userInput;
+
+    while (true) {
+        cout << question;
+
+        if (!getline(cin, userInput))
+            return "n";
+
+        // Convert input to lowercase
+        for (char &c: userInput) {
+            c = static_cast<char>(
+                tolower(static_cast<unsigned char>(c))
+            );
+        }
+
+        if (userInput == "y" || userInput == "yes") {
+            return "y";
+        }
+
+        if (userInput == "n" || userInput == "no") {
+            return "n";
+        }
+
+        cout << "Invalid input, please try again..."
+                << endl;
+    }
+}
+
 
 /*************************************************************************************************************
  *Generates 3 random numbers used to set up the next random question
@@ -167,7 +204,8 @@ vector<int> GenerateRandomQuestions(int mathLevel) {
             break;
 
         default:
-            throw runtime_error("Invalid question type");
+            throw runtime_error("Invalid Math type" + to_string(mathType)
+            );
     }
     // Store the information for this math question
     return {mathLevel, leftNumber, mathSymbol, rightNumber, corrAnswer};
@@ -273,39 +311,6 @@ void CheckForLevelChange(int &totalCorrect, int &totalIncorrect, int &mathLevel)
 }
 
 /*************************************************************************************************************
- *Prompts the user with a yes/no question
- *Params: string - question
- *Return: the user's yes, y, no, n input
- *************************************************************************************************************/
-
-string YesNoQuestion(string question) {
-    string userInput = "?";
-    //lock Userinput to only accept certain values
-    while (true) {
-        cout << endl;
-        cout << "[Y/N]";
-
-        //clear newline from input buffer
-        getline(cin, userInput);
-
-        //lowercase string
-        for (int i = 0; i < userInput.size(); i++) {
-            userInput.at(i) = tolower(userInput.at(i));
-        }
-        //breakout if valid, if not display invalid input and loop again
-        if (userInput == "y" || userInput == "yes" || userInput == "n" || userInput == "no") {
-            cout << "Alright! " << endl;
-            break; //break out of the inner while loop
-        } else {
-            cout << "Invalid input! Please enter y, yes, n, or no: " << endl;
-            cout << endl;
-        } //end of inner while loop to validated y, yes, n, no
-    }
-
-    return userInput;
-} //end of YesNoQuestion
-
-/*************************************************************************************************************
  *Display summary report & totals at the end of the game
  *Params: 2D vector of allQuestions
  *Return: void
@@ -382,46 +387,63 @@ void DisplaySummaryReport(const vector<vector<int> > &allQuestions) {
 *Return: void
 ************************************************************************************************************/
 
-void SaveCurrentGame(const vector<vector<int>> &allQuestions) {
+void SaveCurrentGame(string userName, const vector<vector<int> > &allQuestions) {
+    string userInput;
+    ofstream outFS;
 
-    string userInput = "?";
-    ofstream outFile;
+    // Ask the user whether to save the game
+    userInput = YesNoQuestion(
+        userName +
+        ", do you want to save your game (y=yes | n=no): "
+    );
 
-    userInput = YesNoQuestion("Do you want to save your game?");
-
-    if (userInput == "n" || userInput == "no") {
+    // Cancel the save if the user selects no
+    if (userInput == "n") {
         cout << "Save game cancelled." << endl;
+
         return;
     }
 
-    cout << "Saving game, please wait..." << endl;
+    cout << "Saving data: please wait..." << endl;
 
-    outFile.open(FILE_NAME);
+    // Open the file
+    outFS.open(FILE_NAME);
 
-    if (!outFile.is_open()) {
-        throw runtime_error("Unable to open " + FILE_NAME);
+    // Throw an exception if the file cannot be opened
+    if (!outFS) {
+        throw runtime_error(
+            "Could not open file " +
+            FILE_NAME + " for writing"
+        );
     }
 
-    //Write the 2D vector to the file
-    for (int i = 0; i < allQuestions.size(); i++) {
-
-        for (int j = 0; j < allQuestions.at(i).size(); j++) {
-            outFile << allQuestions.at(i).at(j) << " ";
-        }
-
-        outFile << endl;
+    // Write each question to the file
+    for (const auto &q: allQuestions) {
+        outFS << q.at(0) << " "
+                << q.at(1) << " "
+                << q.at(2) << " "
+                << q.at(3) << " "
+                << q.at(4) << " "
+                << q.at(5) << " "
+                << q.at(6) << endl;
     }
 
-    if (!outFile) {
-        throw runtime_error("Unable to save game.");
+    // Close the file
+    outFS.close();
+
+    // Check for writing errors
+    if (!outFS) {
+        throw runtime_error(
+            "Could not finish writing " + FILE_NAME
+        );
     }
 
-    outFile.close();
-
+    // Display the number of questions saved
     cout << allQuestions.size()
-         << " questions successfully saved!" << endl;
+            << " questions saved to "
+            << FILE_NAME << endl;
 
-    return;
+    cout << "Game saved successfully." << endl;
 } //end of SaveCurrentGame
 
 /*************************************************
@@ -430,72 +452,115 @@ void SaveCurrentGame(const vector<vector<int>> &allQuestions) {
 *Return: mathLevel
 *************************************************/
 
-int LoadPreviousGame(vector<vector<int>> &allQuestions) {
+int LoadPreviousGame(string userName, vector<vector<int> > &allQuestions) {
+    string userInput;
 
-    string userInput = "?";
-    ifstream inFile;
+    ifstream inFS(FILE_NAME);
 
     int mathLevel = 1;
-    int leftNumber = 0;
-    int mathSymbol = 0;
-    int rightNumber = 0;
-    int corrAnswer = 0;
-    int attempts = 0;
-    int result = 0;
+    int leftNum;
+    int mathSymbol;
+    int rightNum;
+    int answer;
+    int attempts;
+    int isCorrect;
 
-    inFile.open(FILE_NAME);
+    // Check whether the saved file exists
+    if (!inFS) {
+        cout << "It looks like you never played before."
+                << endl;
 
-    if (!inFile.is_open()) {
-        cout << "Looks like you have never played before!"
-             << endl;
         cout << "Good luck!" << endl;
 
         return 1;
     }
 
-    userInput = YesNoQuestion(
-        "Do you want to load your previous game?");
+    cout << userName
+            << ", it looks like you played this game before."
+            << endl;
 
-    if (userInput == "n" || userInput == "no") {
+    // Ask whether to load the previous game
+    userInput = YesNoQuestion(
+        "Would you like to load your previous game "
+        "(y=yes | n=no): "
+    );
+
+    // Cancel loading if the user selects no
+    if (userInput == "n") {
         cout << "Load game cancelled." << endl;
-        inFile.close();
 
         return 1;
     }
 
-    cout << "Loading game, please wait..." << endl;
+    cout << "Loading previous game. Please wait..."
+            << endl;
 
-    //Read one question at a time
-    while (inFile >> mathLevel) {
+    // Temporary vector prevents partially loaded games
+    vector<vector<int> > loaded;
 
-        if (!(inFile >> leftNumber
-                     >> mathSymbol
-                     >> rightNumber
-                     >> corrAnswer
-                     >> attempts
-                     >> result)) {
-            throw runtime_error("Incomplete saved question.");
-                     }
+    // Read one question at a time
+    while (inFS >> ws && !inFS.eof()) {
+        if (!(inFS >> mathLevel
+              >> leftNum
+              >> mathSymbol
+              >> rightNum
+              >> answer
+              >> attempts
+              >> isCorrect)) {
+            throw runtime_error(
+                "Something went wrong with reading the "
+                + FILE_NAME + " file."
+            );
+        }
 
-        allQuestions.push_back({
+        // Validate the saved question data
+        if (mathLevel < 1 ||
+            mathLevel > 100 ||
+            attempts < 0 ||
+            attempts > 3 ||
+            (mathSymbol != '+' &&
+             mathSymbol != '-' &&
+             mathSymbol != '*' &&
+             mathSymbol != '/')) {
+            throw runtime_error(
+                "Invalid question data in " + FILE_NAME
+            );
+        }
+
+        // Store the loaded question
+        loaded.push_back({
             mathLevel,
-            leftNumber,
+            leftNum,
             mathSymbol,
-            rightNumber,
-            corrAnswer,
+            rightNum,
+            answer,
             attempts,
-            result
+            isCorrect
         });
     }
 
-    if (!inFile.eof() || inFile.bad()) {
-        throw runtime_error("Error loading previous game.");
+    // Check for file reading errors
+    if (!inFS.eof() || inFS.bad()) {
+        throw runtime_error(
+            "Something went wrong with reading the "
+            + FILE_NAME + " file."
+        );
     }
 
-    inFile.close();
+    // Close the file
+    inFS.close();
 
+    // Transfer the loaded questions
+    allQuestions = loaded;
+
+    // Display the number of questions loaded
     cout << allQuestions.size()
-         << " questions successfully loaded!" << endl;
+            << " questions loaded from "
+            << FILE_NAME << endl;
+
+    cout << "Previous game loaded successfully."
+            << endl;
 
     return mathLevel;
-} //end of LoadPreviousGame
+    //end of LoadPreviousGame
+}
